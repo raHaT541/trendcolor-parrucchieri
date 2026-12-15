@@ -168,8 +168,30 @@ article,.svc,.card,.tile,.spec-card,.serv,.hero-photo,.actionbar{max-width:100%!
   #mmenu-btn{top:8px!important;right:12px!important;width:48px!important;height:44px!important}
 }
 </style>
+<style id="mhead-fix2">
+/* 2026-12-15 v3: static menu button, instant open, smaller menu font, tagline < name */
+@media (max-width:768px){
+  #mmenu-btn{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;user-select:none!important}
+  #mmenu-panel{transition:none!important;will-change:transform!important}
+  #mmenu-backdrop{transition:none!important}
+  #mmenu-close,.mm-link{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
+  .mm-link{font-size:15.5px!important;font-weight:550!important;min-height:50px!important;padding:11px 6px!important}
+  .mm-link .mm-arrow{font-size:17px!important}
+  .mm-head{font-size:12px!important}
+  header .logo-name.logo-name.logo-name.logo-name,header .brand-name.brand-name.brand-name.brand-name,
+  header .name.name.name.name,header .nm.nm.nm.nm,header .logo b,header .brand b{
+    font-size:17px!important;line-height:1.15!important;font-weight:700!important}
+  header .brand{font-size:17px!important}
+  header .logo-sub,header .sub,header .brand-sub,header .zn,header .logo small,header .brand small,
+  header .logo>span>span:not(.name):not(.nm):not(.logo-name):not(.brand-name),
+  header .brand>span>span:not(.name):not(.brand-name):not(.logo-name):not(.nm){
+    font-size:9.5px!important;line-height:1.2!important;letter-spacing:.04em!important;font-weight:500!important}
+  header .topbar{padding-top:8px!important;padding-bottom:8px!important;min-height:0!important}
+  header .salon,header .eur{font-size:10px!important}
+}
+</style>
 </head>
-<body>
+<body><!-- mmenu-static: button in HTML, visible on first paint --><div id="mmenu-backdrop"></div><div id="mmenu-panel" role="dialog" aria-label="Menu di navigazione"><div class="mm-head"><span>Menu</span><button id="mmenu-close" type="button" aria-label="Chiudi il menu">×</button></div><a class="mm-link mm-current" href="#home"><span>Home</span><span class="mm-arrow">›</span></a><a class="mm-link" href="#servizi"><span>Servizi &amp; Prezzi</span><span class="mm-arrow">›</span></a><a class="mm-link" href="#chi-siamo"><span>Chi Siamo</span><span class="mm-arrow">›</span></a><a class="mm-link" href="#contatti"><span>Contatti</span><span class="mm-arrow">›</span></a></div><button id="mmenu-btn" type="button" aria-label="Apri il menu" aria-expanded="false">☰</button>
 <header>
   <div class="topbar">
     <div class="logo" aria-hidden="true">TC</div>
@@ -288,64 +310,46 @@ article,.svc,.card,.tile,.spec-card,.serv,.hero-photo,.actionbar{max-width:100%!
 })();
 </script>
 <div id="mfix-bar"><a class="mf-call" href="tel:+39065883993">Chiama</a><a class="mf-wa" href="https://wa.me/393479619975" target="_blank" rel="noopener">WhatsApp</a><a class="mf-book" href="#contatti">Prenota</a></div>
-<script id="mmenu-js">
-/* Mobile menu (hamburger) 2026-12-15 */
+<script id="mmenu-fast">
+/* Bind static menu (already in HTML): pointerdown toggle, suppress follow-up click */
 (function(){
-  var header=document.querySelector('header'); if(!header) return;
-  var nav=header.querySelector('nav'); if(!nav) return;
-  var items=[],seen={};
-  nav.querySelectorAll('a,button').forEach(function(el){
-    var label=(el.textContent||'').trim().replace(/\s+/g,' ');
-    if(!label) return;
-    var key=label.toLowerCase()+'|'+(el.getAttribute('href')||el.getAttribute('data-go')||'');
-    if(seen[key]) return; seen[key]=1;
-    items.push({el:el,label:label});
-  });
-  if(!items.length) return;
-  var btn=document.createElement('button');
-  btn.id='mmenu-btn'; btn.type='button';
-  btn.setAttribute('aria-label','Apri il menu');
-  btn.setAttribute('aria-expanded','false');
-  btn.innerHTML='\u2630';
-  var backdrop=document.createElement('div'); backdrop.id='mmenu-backdrop';
-  var panel=document.createElement('div'); panel.id='mmenu-panel';
-  panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','Menu di navigazione');
-  var head=document.createElement('div'); head.className='mm-head';
-  head.innerHTML='<span>Menu</span>';
-  var close=document.createElement('button');
-  close.id='mmenu-close'; close.type='button';
-  close.setAttribute('aria-label','Chiudi il menu'); close.innerHTML='\u00d7';
-  head.appendChild(close); panel.appendChild(head);
-  function setOpen(open){
+  var btn=document.getElementById('mmenu-btn');
+  var close=document.getElementById('mmenu-close');
+  var backdrop=document.getElementById('mmenu-backdrop');
+  var panel=document.getElementById('mmenu-panel');
+  if(!btn||btn.dataset.fast) return;
+  btn.dataset.fast='1';
+  var last=0;
+  function toggle(open){
+    last=Date.now();
     document.body.classList.toggle('mmenu-open',open);
     btn.setAttribute('aria-expanded',open?'true':'false');
     btn.setAttribute('aria-label',open?'Chiudi il menu':'Apri il menu');
     btn.innerHTML=open?'\u00d7':'\u2630';
   }
-  items.forEach(function(it){
-    var a=document.createElement('a');
-    a.className='mm-link';
-    var href=it.el.getAttribute('href');
-    a.href=href||'#';
-    var isCurrent=it.el.classList.contains('on')||it.el.getAttribute('aria-current')==='page';
-    if(isCurrent) a.className+=' mm-current';
-    if(/prenota/i.test(it.label)&&!/ora/i.test(it.label)) a.className+=' mm-cta';
-    if(/^tel:/.test(href||'')) a.className+=' mm-call';
-    a.innerHTML='<span></span>'+(a.className.indexOf('mm-cta')<0&&a.className.indexOf('mm-call')<0?'<span class="mm-arrow">\u203a</span>':'');
-    a.firstChild.textContent=it.label;
-    a.addEventListener('click',function(ev){
-      setOpen(false);
-      if(it.el.tagName==='BUTTON'){ ev.preventDefault(); it.el.click(); }
-    });
-    panel.appendChild(a);
+  btn.addEventListener('pointerdown',function(e){
+    e.preventDefault();toggle(!document.body.classList.contains('mmenu-open'));
+  },{passive:false});
+  if(close) close.addEventListener('pointerdown',function(e){e.preventDefault();toggle(false);},{passive:false});
+  if(backdrop) backdrop.addEventListener('pointerdown',function(e){e.preventDefault();toggle(false);},{passive:false});
+  [btn,close,backdrop].forEach(function(el){
+    if(!el) return;
+    el.addEventListener('click',function(e){
+      if(Date.now()-last<600){e.preventDefault();e.stopImmediatePropagation();}
+    },true);
   });
-  btn.addEventListener('click',function(){ setOpen(!document.body.classList.contains('mmenu-open')); });
-  close.addEventListener('click',function(){ setOpen(false); });
-  backdrop.addEventListener('click',function(){ setOpen(false); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape') setOpen(false); });
-  document.body.appendChild(backdrop);
-  document.body.appendChild(panel);
-  document.body.appendChild(btn);
+  if(panel) panel.querySelectorAll('.mm-link').forEach(function(a){
+    a.addEventListener('click',function(e){
+      toggle(false);
+      var go=a.getAttribute('data-mm-go');
+      if(go){
+        e.preventDefault();
+        var orig=document.querySelector('header nav button[data-go="'+go+'"]');
+        if(orig) orig.click();
+      }
+    });
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')toggle(false);});
 })();
 </script>
 </body>
